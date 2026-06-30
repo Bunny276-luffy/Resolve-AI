@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResolveAI – Enterprise IT Incident Resolution Agent</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="full-page-mode">
+
+  <div id="app-layout">
+    
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <i data-lucide="cpu" style="color: var(--primary); width: 28px; height: 28px;"></i>
+        <span class="logo-text">ResolveAI</span>
+      </div>
+      <ul class="sidebar-menu">
+        <li class="menu-item" id="menu-dashboard">
+          <a href="#dashboard" onclick="navigate('dashboard')">
+            <i data-lucide="layout-dashboard"></i> Command Center
+          </a>
+        </li>
+        <li class="menu-item" id="menu-create-ticket">
+          <a href="#create-ticket" onclick="navigate('create-ticket')">
+            <i data-lucide="plus-circle"></i> Create Ticket
+          </a>
+        </li>
+        <li class="menu-item" id="menu-ai-analysis">
+          <a href="#ai-analysis" onclick="navigate('ai-analysis')">
+            <i data-lucide="brain-circuit"></i> AI Agent Pipeline
+          </a>
+        </li>
+        <li class="menu-item" id="menu-workflow">
+          <a href="#workflow" onclick="navigate('workflow')">
+            <i data-lucide="git-branch"></i> UiPath Maestro
+          </a>
+        </li>
+        <li class="menu-item" id="menu-approval">
+          <a href="#approval" onclick="navigate('approval')">
+            <i data-lucide="user-check"></i> Human Approval
+          </a>
+        </li>
+        <li class="menu-item" id="menu-analytics">
+          <a href="#analytics" onclick="navigate('analytics')">
+            <i data-lucide="bar-chart-3"></i> Analytics
+          </a>
+        </li>
+        <li class="menu-item" id="menu-logs">
+          <a href="#logs" onclick="navigate('logs')">
+            <i data-lucide="terminal"></i> Execution Audit
+          </a>
+        </li>
+        <li class="menu-item" id="menu-settings">
+          <a href="#settings" onclick="navigate('settings')">
+            <i data-lucide="settings"></i> Settings
+          </a>
+        </li>
+      </ul>
+      <div style="padding: 20px; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-secondary" onclick="logout()" style="width: 100%; justify-content: flex-start;">
+          <i data-lucide="log-out"></i> Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport -->
+    <div class="main-viewport">
+      
+      <!-- Top Navbar -->
+      <nav class="top-navbar">
+        <div class="nav-left">
+          <div class="search-container">
+            <i data-lucide="search" style="color: var(--text-muted); width: 18px;"></i>
+            <input type="text" placeholder="Search incidents, assets, logs...">
+          </div>
+          
+          <!-- Hackathon Demo Mode Trigger -->
+          <button class="btn btn-primary demo-mode-btn" id="hackathon-demo-btn" onclick="startHackathonDemo()">
+            <i data-lucide="play-circle"></i> Hackathon Demo Mode
+          </button>
+        </div>
+        <div class="nav-right">
+          
+          <!-- Role Based Access Selector -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">ACTIVE ROLE:</span>
+            <select id="role-selector" class="form-input" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-color: var(--primary);">
+              <option value="Administrator">Administrator (Executive)</option>
+              <option value="Manager">Manager</option>
+              <option value="IT Engineer">IT Engineer</option>
+              <option value="Employee">Employee</option>
+            </select>
+          </div>
+
+          <button class="nav-icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+            <i data-lucide="sun" id="theme-icon"></i>
+          </button>
+          
+          <!-- Notifications dropdown trigger -->
+          <div style="position: relative;">
+            <button class="nav-icon-btn" id="notif-bell-btn" title="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="notification-badge"></span>
+            </button>
+            <div class="dropdown-panel glass" id="notification-dropdown">
+              <!-- Loaded dynamically -->
+            </div>
+          </div>
+          
+          <div class="user-profile">
+            <div class="avatar" id="navbar-avatar">JD</div>
+            <div class="user-info">
+              <span class="user-name" id="navbar-username">John Doe</span>
+              <span class="user-role" id="navbar-role">Administrator</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Toast Container -->
+      <div id="toast-container"></div>
+
+      <!-- ================= PAGE 1: LANDING PAGE ================= -->
+      <div id="landing-page" class="page">
+        <header class="landing-nav">
+          <div class="landing-logo">
+            <i data-lucide="cpu" style="color: var(--primary); width: 32px; height: 32px;"></i>
+            <span class="logo-text" style="font-size: 1.5rem;">ResolveAI</span>
+          </div>
+          <div>
+            <button class="btn btn-secondary" onclick="navigate('login')">Sign In</button>
+            <button class="btn btn-primary" onclick="navigate('dashboard')">Launch Console</button>
+          </div>
+        </header>
+
+        <section class="hero-section">
+          <div>
+            <h1 class="hero-title">AI-Powered Enterprise Incident Resolution</h1>
+            <p class="hero-subtitle">
+              Orchestrate end-to-end incident management with ResolveAI. Powered by advanced AI agents, deep knowledge integration, and UiPath Maestro BPMN robot workflows to automatically classify, analyze, route, and resolve tickets instantly.
+            </p>
+            <div class="hero-ctas">
+              <button class="btn btn-primary" onclick="startDemoWorkflow()">Try Demo</button>
+              <button class="btn btn-secondary" onclick="navigate('dashboard')">View Dashboard</button>
+            </div>
+            
+            <div style="display: flex; gap: 32px;">
+              <div>
+                <h4 style="font-size: 1.75rem; color: var(--primary);">92%</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Auto-Resolution Rate</p>
+              </div>
+              <div>
+                <h4 style="font-size: 1.75rem; color: var(--secondary);">12s</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Avg. Classification Time</p>
+              </div>
+              <div>
+                <h4 style="font-size: 1.75rem; color: var(--success);">&lt; 5m</h4>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Mean Time to Resolve</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="landing-illustration">
+            <div class="illustration-bg"></div>
+            <div class="illustration-content glass" style="padding: 24px; max-width: 440px; box-shadow: var(--glass-shadow); border: var(--glass-border);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="bot" style="color: var(--primary);"></i>
+                  <span style="font-weight: 700; font-size: 0.85rem;">ResolveAI Agent Orchestrator</span>
+                </div>
+                <span class="badge badge-success">Running Pipeline</span>
+              </div>
+              
+              <div style="display: flex; flex-direction: column; gap: 12px;">
+                <div class="skeleton" style="height: 12px; width: 80%;"></div>
+                <div class="skeleton" style="height: 12px; width: 60%;"></div>
+                <div class="skeleton" style="height: 12px; width: 90%;"></div>
+                
+                <div style="margin-top: 12px; background: rgba(37,99,235,0.05); padding: 12px; border-radius: 8px; border: 1px dashed var(--primary);">
+                  <div style="display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--primary);">
+                    <i data-lucide="check-circle" style="width: 14px;"></i> UiPath Maestro API Triggered
+                  </div>
+                  <p style="font-size: 0.75rem; margin-top: 4px; color: var(--text-muted);">Provisioning temporary developer sandbox access...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="trusted-section">
+          <p class="trusted-title">Trusted by Global Enterprise Leaders</p>
+          <div class="trusted-logos">
+            <span style="font-weight: 800; font-size: 1.25rem; color: var(--text-muted);">Microsoft Partner</span>
+            <span style="font-weight: 800; font-size: 1.25rem; color: var(--text-muted);">UiPath Maestro Cloud</span>
+            <span style="font-weight: 800; font-size: 1.25rem; color: var(--text-muted);">ServiceNow Connected</span>
+            <span style="font-weight: 800; font-size: 1.25rem; color: var(--text-muted);">Azure DevOps</span>
+          </div>
+        </section>
+
+        <section class="features-grid">
+          <div class="feature-card glass">
+            <div class="feature-icon-wrapper"><i data-lucide="zap"></i></div>
+            <h3>Intelligent Triaging</h3>
+            <p>ResolveAI classifies incoming tickets based on natural language descriptions, auto-assigning priority levels and department routing using advanced LLM models.</p>
+          </div>
+          <div class="feature-card glass">
+            <div class="feature-icon-wrapper" style="background: var(--secondary-light); color: var(--secondary);"><i data-lucide="git-merge"></i></div>
+            <h3>BPMN Orchestration</h3>
+            <p>Integrated natively with UiPath Maestro BPMN processes to perform robotic database upgrades, software installations, and account unlocks autonomously.</p>
+          </div>
+          <div class="feature-card glass">
+            <div class="feature-icon-wrapper" style="background: var(--success-light); color: var(--success);"><i data-lucide="shield-check"></i></div>
+            <h3>Human-in-the-Loop</h3>
+            <p>Sensitive operations demand approval. When automated flows require validation, ResolveAI flags managers and requests review before finalizing tickets.</p>
+          </div>
+        </section>
+
+        <footer class="landing-footer">
+          <div>&copy; 2026 ResolveAI Inc. All rights reserved.</div>
+          <div style="display: flex; gap: 24px;">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms of Service</a>
+            <a href="#">Enterprise SLA</a>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ================= PAGE 2: LOGIN PAGE ================= -->
+      <div id="login-page" class="page">
+        <div class="login-card glass">
+          <div class="login-header">
+            <i data-lucide="cpu" style="color: var(--primary); width: 48px; height: 48px; margin-bottom: 12px;"></i>
+            <h2>Sign In to ResolveAI</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Enterprise Incident Resolution Center</p>
+          </div>
+
+          <form onsubmit="event.preventDefault(); login();">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input type="email" id="login-email" class="form-input" placeholder="name@company.com" required value="admin@enterprise.com">
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input type="password" id="login-password" class="form-input" placeholder="••••••••" required value="password123">
+            </div>
+
+            <div class="login-options">
+              <label class="remember-me">
+                <input type="checkbox" id="remember" checked> Remember Me
+              </label>
+              <a href="#" class="forgot-pass" onclick="alert('Password reset link sent to admin@enterprise.com')">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">Sign In</button>
+          </form>
+
+          <div class="divider">or continue with</div>
+
+          <button class="sso-btn" onclick="login()">
+            <svg style="width: 18px; height: 18px;" viewBox="0 0 23 23">
+              <path fill="#f35325" d="M0 0h11v11H0z"/>
+              <path fill="#81bc06" d="M12 0h11v11H12z"/>
+              <path fill="#05a6f0" d="M0 12h11v11H0z"/>
+              <path fill="#ffba08" d="M12 12h11v11H12z"/>
+            </svg>
+            Microsoft SSO / Azure Active Directory
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 3: DASHBOARD (COMMAND CENTER & EXECUTIVE) ================= -->
+      <div id="dashboard-page" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+          <div>
+            <h1 style="font-size: 1.75rem;" id="dashboard-header-title">Command Center</h1>
+            <p style="color: var(--text-muted);" id="dashboard-header-desc">Real-time monitoring of ResolveAI agents and UiPath Orchestrator processes.</p>
+          </div>
+          
+          <div style="display: flex; gap: 12px;">
+            <!-- Export dropdown -->
+            <button class="btn btn-secondary" onclick="exportReport('CSV')" title="Export active queue to CSV">Export CSV</button>
+            <button class="btn btn-secondary" onclick="exportReport('JSON')" title="Export active queue to JSON">Export JSON</button>
+            <button class="btn btn-primary" onclick="navigate('create-ticket')">
+              <i data-lucide="plus"></i> New Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- Section: Executive Dashboard Metrics (Visible to Admin/Manager roles) -->
+        <div id="executive-metrics-section" style="margin-bottom: 32px;">
+          <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 16px; letter-spacing: 0.5px;">Business Value & ROI</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>Hours Saved</h4>
+                <div class="kpi-val" style="color: var(--primary);">1,482 hrs</div>
+                <div class="kpi-change up"><span>Via autonomous triages</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="hourglass"></i></div>
+            </div>
+
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>Cost Saved</h4>
+                <div class="kpi-val" style="color: var(--success);">$74,100</div>
+                <div class="kpi-change up"><span>Based on $50/hr standard</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="dollar-sign"></i></div>
+            </div>
+
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>Automation Rate</h4>
+                <div class="kpi-val">91.4%</div>
+                <div class="kpi-change up"><span>Zero-Touch Resolution</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="cpu"></i></div>
+            </div>
+
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>Monthly ROI</h4>
+                <div class="kpi-val" style="color: var(--secondary);">324%</div>
+                <div class="kpi-change up"><span>Against system cost</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+            </div>
+
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>SLA Reduction</h4>
+                <div class="kpi-val">84.2%</div>
+                <div class="kpi-change up"><span>Avg. resolution time drop</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="zap"></i></div>
+            </div>
+            
+            <div class="kpi-card glass">
+              <div class="kpi-left">
+                <h4>Customer Sat (CSAT)</h4>
+                <div class="kpi-val" style="color: var(--warning);">4.82/5</div>
+                <div class="kpi-change up"><span>98% positive reviews</span></div>
+              </div>
+              <div class="kpi-icon"><i data-lucide="smile"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Operations Dashboard KPIs -->
+        <h3 style="font-size: 1rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 16px; letter-spacing: 0.5px;">Queue Statistics</h3>
+        <div class="dashboard-grid command-center-grid" id="operations-metrics-section">
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Average Resolution Time</h4>
+              <div class="kpi-val" id="kpi-res-time">4.8m</div>
+              <div class="kpi-change up"><span style="color: var(--success);">Target &lt; 15m</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="clock"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Automation Success Rate</h4>
+              <div class="kpi-val" id="kpi-success-rate">94.2%</div>
+              <div class="kpi-change up"><span style="color: var(--success);">Target &gt; 90%</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="zap"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Pending Approvals</h4>
+              <div class="kpi-val" id="kpi-pending-approvals">2</div>
+              <div class="kpi-change down"><span style="color: var(--warning);">Action Required</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="user-check"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Robot Utilization</h4>
+              <div class="kpi-val" id="kpi-robot-util">88.5%</div>
+              <div class="kpi-change up"><span style="color: var(--primary);">Optimize VM usage</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="cpu"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>AI Accuracy</h4>
+              <div class="kpi-val" id="kpi-ai-accuracy">96.4%</div>
+              <div class="kpi-change up"><span style="color: var(--success);">LLM triage fine-tuned</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="brain"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Open Incidents</h4>
+              <div class="kpi-val" id="kpi-open">14</div>
+              <div class="kpi-change down"><span style="color: var(--text-muted);">-8% this week</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="alert-circle"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>Resolved Today</h4>
+              <div class="kpi-val" id="kpi-resolved">142</div>
+              <div class="kpi-change up"><span style="color: var(--success);">+28% via AI</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="check-circle-2"></i></div>
+          </div>
+
+          <div class="kpi-card glass">
+            <div class="kpi-left">
+              <h4>SLA Compliance</h4>
+              <div class="kpi-val" id="kpi-sla">98.8%</div>
+              <div class="kpi-change up"><span style="color: var(--success);">Target 95.0%</span></div>
+            </div>
+            <div class="kpi-icon"><i data-lucide="award"></i></div>
+          </div>
+        </div>
+
+        <!-- Dashboard Charts Grid -->
+        <div class="dashboard-charts" id="dashboard-charts-layout">
+          <div class="chart-card glass">
+            <h3>Incident Resolution Trend</h3>
+            <div class="chart-wrapper">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card glass">
+            <h3>Incident Distribution</h3>
+            <div class="chart-wrapper">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="recent-activity-layout">
+          <div class="activity-card glass">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+              <h3 style="margin:0;">Active Queue & Incidents</h3>
+              
+              <!-- Pagination controls -->
+              <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
+                <button class="btn btn-secondary" onclick="prevPage()" style="padding:6px 12px;"><i data-lucide="chevron-left" style="width:14px;"></i></button>
+                <span id="page-indicator">Page 1 of 50</span>
+                <button class="btn btn-secondary" onclick="nextPage()" style="padding:6px 12px;"><i data-lucide="chevron-right" style="width:14px;"></i></button>
+              </div>
+            </div>
+
+            <div class="table-container">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>Ticket ID</th>
+                    <th>Employee</th>
+                    <th>Subject</th>
+                    <th>Department</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="incidents-table-body">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="list-card glass">
+            <h3>System Status</h3>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--success);"></span>
+                  <span style="font-weight: 600; font-size: 0.9rem;">ResolveAI Agent Orchestrator</span>
+                </div>
+                <span class="badge badge-success">Online</span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--success);"></span>
+                  <span style="font-weight: 600; font-size: 0.9rem;">UiPath Maestro Robot Pool</span>
+                </div>
+                <span class="badge badge-success">Idle</span>
+              </div>
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--success);"></span>
+                  <span style="font-weight: 600; font-size: 0.9rem;">SSO Service Provider</span>
+                </div>
+                <span class="badge badge-success">Connected</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 4: CREATE TICKET PAGE ================= -->
+      <div id="create-ticket-page" class="page">
+        <div class="form-card glass">
+          <h2>Submit IT Incident Ticket</h2>
+          <form id="create-ticket-form">
+            <div class="row-grid">
+              <div class="form-group">
+                <label for="ticket-name">Employee Name</label>
+                <input type="text" id="ticket-name" class="form-input" required placeholder="Jane Smith">
+              </div>
+              <div class="form-group">
+                <label for="ticket-dept">Department</label>
+                <select id="ticket-dept" class="form-input" required>
+                  <option value="IT Operations">IT Operations</option>
+                  <option value="Human Resources">Human Resources</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Sales">Sales</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ticket-title">Ticket Title</label>
+              <input type="text" id="ticket-title" class="form-input" required placeholder="e.g. Need VPN password reset or software installation">
+            </div>
+
+            <div class="form-group">
+              <label for="ticket-description">Incident Description</label>
+              <textarea id="ticket-description" class="form-input" rows="4" required placeholder="Describe the error, what happened, and any steps to reproduce..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Attachments (Logs, screenshots)</label>
+              <div class="upload-zone" onclick="alert('File attachment simulation activated')">
+                <i data-lucide="cloud-upload"></i>
+                <p style="font-weight: 600; font-size: 0.9rem; margin: 0;">Drag and drop files here or click to browse</p>
+                <p style="color: var(--text-muted); font-size: 0.75rem; margin: 0;">Supports PNG, JPG, PDF, LOG files up to 20MB</p>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 24px;">
+              <label>Priority Classification</label>
+              <div class="ai-pill-input">
+                <i data-lucide="sparkles" style="color: var(--primary);"></i>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Priority will be evaluated autonomously by ResolveAI Classifier Agent.</span>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 16px; justify-content: flex-end;">
+              <button type="button" class="btn btn-secondary" onclick="navigate('dashboard')">Cancel</button>
+              <button type="submit" class="btn btn-primary">
+                <i data-lucide="sparkles"></i> Submit to ResolveAI
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 5: AI ANALYSIS PAGE ================= -->
+      <div id="ai-analysis-page" class="page">
+        <div class="ai-analysis-header">
+          <div class="ai-pulse-ring">
+            <i data-lucide="brain-circuit"></i>
+          </div>
+          <h1 id="analysis-status-text">AI Agent Pipeline Resolving Incident...</h1>
+          <p style="color: var(--text-muted);">Real-time monitoring of ResolveAI's multi-agent decision grid</p>
+        </div>
+
+        <div class="ai-grid">
+          <div class="ai-card glass">
+            <div class="ai-card-title">Classification</div>
+            <div class="ai-card-val" id="ai-class">-</div>
+          </div>
+          <div class="ai-card glass">
+            <div class="ai-card-title">Priority Prediction</div>
+            <div class="ai-card-val" id="ai-priority">-</div>
+          </div>
+          <div class="ai-card glass">
+            <div class="ai-card-title">Department Routing</div>
+            <div class="ai-card-val" id="ai-dept">-</div>
+          </div>
+          <div class="ai-card glass">
+            <div class="ai-card-title">Confidence Score</div>
+            <div class="ai-card-val" id="ai-confidence">-</div>
+          </div>
+        </div>
+
+        <div class="ai-timeline-container">
+          <h2 style="font-size: 1.25rem; margin-bottom: 24px;">Pipeline Executions</h2>
+          <div class="timeline" id="ai-timeline">
+            <!-- Timeline elements injected via JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 6: UIPATH MAESTRO ORCHESTRATION PAGE ================= -->
+      <div id="workflow-page" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+          <div>
+            <h1 style="font-size: 1.75rem;">UiPath Maestro Orchestration</h1>
+            <p style="color: var(--text-muted);">Visualized model execution path with active state and transitions.</p>
+          </div>
+          
+          <button class="btn btn-secondary" onclick="simulateRobotFailure()" id="simulate-fail-btn" style="border-color: var(--danger); color: var(--danger); font-weight: 700;">
+            <i data-lucide="alert-triangle"></i> Inject Robot Failure
+          </button>
+        </div>
+
+        <!-- Upgraded metrics console panel -->
+        <div class="glass" style="padding: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; font-size: 0.85rem; margin-bottom: 32px;">
+          <div><strong>Workflow ID:</strong> <span id="maestro-workflow-id">WKF-8802</span></div>
+          <div><strong>Case ID:</strong> <span id="maestro-case-id">CASE-4402</span></div>
+          <div><strong>Robot ID:</strong> <span id="maestro-robot-id">ROB-14</span></div>
+          <div><strong>Execution ID:</strong> <span id="maestro-execution-id">EXE-18274</span></div>
+          <div><strong>Start Time:</strong> <span id="maestro-start-time">2026-06-30T04:14:02Z</span></div>
+          <div><strong>End Time:</strong> <span id="maestro-end-time">-</span></div>
+          <div><strong>Robot Status:</strong> <span id="maestro-robot-status" class="badge badge-success">Online</span></div>
+          <div><strong>Retry Count:</strong> <span id="maestro-retries">0</span></div>
+        </div>
+
+        <div class="glass workflow-viewport" style="position: relative;">
+          <!-- Retry Overlay Animation -->
+          <div id="retry-animation-overlay" class="glass" style="display:none; position:absolute; width:100%; height:100%; z-index:100; align-items:center; justify-content:center; flex-direction:column; background:rgba(255,160,0,0.15); backdrop-filter:blur(8px);">
+            <i data-lucide="refresh-cw" class="spin-icon" style="width:48px; height:48px; color:var(--warning); margin-bottom:16px;"></i>
+            <h2 style="color:var(--warning);">Robot Automation Failure Detected!</h2>
+            <p style="font-weight:600;">Automatically retrying queue item (Attempt 1 of 3) & Escalating alert...</p>
+          </div>
+
+          <div class="bpmn-container" id="bpmn-canvas">
+            <div class="bpmn-node" id="node-employee">
+              <i data-lucide="user"></i>
+              Employee
+            </div>
+            
+            <div class="bpmn-node" id="node-created">
+              <i data-lucide="plus-square"></i>
+              Ticket Intake
+            </div>
+
+            <div class="bpmn-node" id="node-classifier">
+              <i data-lucide="sparkles"></i>
+              AI Classification
+            </div>
+
+            <div class="bpmn-node" id="node-priority">
+              <i data-lucide="bar-chart"></i>
+              Priority Decision
+            </div>
+
+            <div class="bpmn-node" id="node-kb">
+              <i data-lucide="database"></i>
+              Knowledge Agent
+            </div>
+
+            <div class="bpmn-node" id="node-uipath">
+              <i data-lucide="cpu"></i>
+              Robot Execution
+            </div>
+
+            <div class="bpmn-node" id="node-approval">
+              <i data-lucide="user-check"></i>
+              Human Approval
+            </div>
+
+            <div class="bpmn-node" id="node-resolved">
+              <i data-lucide="check-circle-2"></i>
+              Incident Closed
+            </div>
+          </div>
+
+          <div style="margin-top: 40px; display: flex; gap: 24px; font-size: 0.9rem;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; border-radius: 3px; background: var(--success-light); border: 1px solid var(--success);"></span>
+              <span>Step Completed</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; border-radius: 3px; background: var(--bg-card); border: 1px solid var(--primary); box-shadow: 0 0 10px var(--primary-light);"></span>
+              <span>Step Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 7: HUMAN APPROVAL PAGE ================= -->
+      <div id="approval-page" class="page">
+        <h1 style="font-size: 1.75rem; margin-bottom: 32px;">Human-in-the-Loop Approval Hub</h1>
+        
+        <div class="approval-layout">
+          <div class="approval-card glass" id="approval-details-card">
+            <!-- Details of ticket injected dynamically via JS -->
+            <p style="color: var(--text-muted);">No pending approvals. Launch a Demo from the Landing page or Create a Ticket to simulate an approval request.</p>
+          </div>
+
+          <div class="approval-actions glass" style="padding: 24px;">
+            <h3>Approve / Reject Action</h3>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px;">Manager review is required prior to trigger-executing UiPath maestro commands.</p>
+            
+            <div class="form-group">
+              <label for="approval-comment">Approval Comments</label>
+              <textarea id="approval-comment" class="form-input" rows="3" placeholder="Enter reason, constraints, or custom overrides..."></textarea>
+            </div>
+
+            <div class="action-buttons">
+              <button class="btn btn-secondary" style="border-color: var(--danger); color: var(--danger);">
+                <i data-lucide="x-circle"></i> Reject
+              </button>
+              <button class="btn btn-primary">
+                <i data-lucide="check-circle"></i> Approve & Run Robot
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 8: ANALYTICS PAGE ================= -->
+      <div id="analytics-page" class="page">
+        <h1 style="font-size: 1.75rem; margin-bottom: 32px;">Enterprise AI & Robot Analytics</h1>
+
+        <div class="analytics-grid">
+          <div class="analytics-card glass">
+            <h3 style="font-size: 1.1rem; margin-bottom: 16px;">Mean Resolution Time by Department</h3>
+            <div class="chart-wrapper">
+              <canvas id="resolutionTimeChart"></canvas>
+            </div>
+          </div>
+
+          <div class="analytics-card glass" style="display: flex; flex-direction: column;">
+            <h3 style="font-size: 1.1rem; margin-bottom: 16px;">AI Agent Pipeline Activity Heatmap</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Hourly execution frequency of UiPath and AI classification tasks.</p>
+            <div class="heatmap" id="analytics-heatmap">
+              <!-- Heatmap blocks injected by JS -->
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 16px; font-size: 0.75rem; color: var(--text-muted);">
+              <span>Low Activity</span>
+              <span>High Activity</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass" style="padding: 24px;">
+          <h3 style="font-size: 1.1rem; margin-bottom: 20px;">Agent Operational KPIs</h3>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+            <div style="text-align: center; border-right: 1px solid var(--border-color);">
+              <h4 style="font-size: 2rem; color: var(--primary);">99.2%</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">SSO Identity SLA</p>
+            </div>
+            <div style="text-align: center; border-right: 1px solid var(--border-color);">
+              <h4 style="font-size: 2rem; color: var(--secondary);">3.4m</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Average Queue Lifetime</p>
+            </div>
+            <div style="text-align: center; border-right: 1px solid var(--border-color);">
+              <h4 style="font-size: 2rem; color: var(--success);">84%</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Zero-Touch Resolution</p>
+            </div>
+            <div style="text-align: center;">
+              <h4 style="font-size: 2rem; color: var(--warning);">2.1%</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">Incident Escalation rate</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 9: EXECUTION AUDIT ================= -->
+      <div id="logs-page" class="page">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+          <div>
+            <h1 style="font-size: 1.75rem;">Execution Audit Logs</h1>
+            <p style="color: var(--text-muted);">Full execution audits of maestro actions and LLM classifier tasks.</p>
+          </div>
+        </div>
+
+        <div class="logs-filter-bar">
+          <div class="search-container" style="width: 280px; background: var(--bg-card);">
+            <i data-lucide="search" style="color: var(--text-muted); width: 18px;"></i>
+            <input type="text" id="log-search" placeholder="Filter by execution ID or robot...">
+          </div>
+
+          <div class="filters-group">
+            <select id="filter-status" class="form-input" style="padding: 8px 12px;">
+              <option value="all">All Statuses</option>
+              <option value="Completed">Completed</option>
+              <option value="Running">Running</option>
+              <option value="Failed">Failed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="glass" style="padding: 24px;">
+          <div class="table-container">
+            <table class="modern-table">
+              <thead>
+                <tr>
+                  <th>Execution ID</th>
+                  <th>Robot</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Started</th>
+                  <th>Completed</th>
+                  <th>Retry Count</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body">
+                <!-- Log items injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= PAGE 10: SETTINGS ================= -->
+      <div id="settings-page" class="page">
+        <h1 style="font-size: 1.75rem; margin-bottom: 32px;">Enterprise Administration</h1>
+
+        <div class="settings-layout">
+          <aside class="settings-nav">
+            <div class="settings-nav-item active" onclick="switchSettingsSection('general', this)">General & Theme</div>
+            <div class="settings-nav-item" onclick="switchSettingsSection('api', this)">API Credentials</div>
+            <div class="settings-nav-item" onclick="switchSettingsSection('integrations', this)">Integrations</div>
+          </aside>
+
+          <main class="settings-content glass" style="padding: 32px; flex: 1;">
+            
+            <!-- Section: General -->
+            <div id="settings-general" class="settings-section active">
+              <h2 style="font-size: 1.25rem; margin-bottom: 24px;">General & Theme Settings</h2>
+              
+              <div class="form-group" style="flex-direction: row; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-color);">
+                <div>
+                  <h4 style="margin-bottom: 4px;">Dark Theme Mode</h4>
+                  <p style="color: var(--text-muted); font-size: 0.85rem;">Toggle dark visual interface mode across pages</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="settings-darkmode-toggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <div class="form-group" style="flex-direction: row; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); margin-top: 20px;">
+                <div>
+                  <h4 style="margin-bottom: 4px;">Toast Notifications</h4>
+                  <p style="color: var(--text-muted); font-size: 0.85rem;">Display overlay banners during process completions</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Section: API Credentials -->
+            <div id="settings-api" class="settings-section">
+              <h2 style="font-size: 1.25rem; margin-bottom: 24px;">API Access Credentials</h2>
+              
+              <div class="form-group">
+                <label for="uipath-key">UiPath Maestro Client Secret</label>
+                <input type="password" id="uipath-key" class="form-input" value="••••••••••••••••••••••••••••••••••••">
+              </div>
+
+              <div class="form-group" style="margin-top: 16px;">
+                <label for="openai-key">OpenAI Cognitive Service API Key</label>
+                <input type="password" id="openai-key" class="form-input" value="••••••••••••••••••••••••••••••••••••">
+              </div>
+
+              <button class="btn btn-primary" onclick="alert('API Credentials Saved')" style="margin-top: 24px;">Save Credentials</button>
+            </div>
+
+            <!-- Section: Integrations -->
+            <div id="settings-integrations" class="settings-section">
+              <h2 style="font-size: 1.25rem; margin-bottom: 24px;">Connected Enterprise Platforms</h2>
+              
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <i data-lucide="cloud" style="color: var(--primary);"></i>
+                    <div>
+                      <h4 style="font-size: 0.95rem;">Microsoft Azure Devops</h4>
+                      <p style="font-size: 0.8rem; color: var(--text-muted);">Synchronize incident tracking to Azure boards</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-success">Connected</span>
+                </div>
+
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid var(--border-color); border-radius: 8px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <i data-lucide="database" style="color: var(--secondary);"></i>
+                    <div>
+                      <h4 style="font-size: 0.95rem;">ServiceNow ITSM Connector</h4>
+                      <p style="font-size: 0.8rem; color: var(--text-muted);">Synchronize CMDB tables and state items</p>
+                    </div>
+                  </div>
+                  <span class="badge badge-success">Connected</span>
+                </div>
+              </div>
+            </div>
+
+          </main>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- App modular scripts in global scope -->
+  <script src="js/state.js?v=2"></script>
+  <script src="js/dataset.js?v=2"></script>
+  <script src="integration/uipath.js?v=2"></script>
+  <script src="js/api.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/charts.js?v=2"></script>
+  <script src="js/components.js?v=2"></script>
+  <!-- Main application orchestrator -->
+  <script src="app.js?v=2"></script>
+</body>
+</html>

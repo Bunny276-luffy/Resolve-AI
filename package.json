@@ -1,0 +1,19 @@
+{
+  "name": "resolve-ai",
+  "version": "1.0.0",
+  "description": "ResolveAI – Enterprise IT Incident Resolution Agent for UiPath AgentHack",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "uipath",
+    "agenthack",
+    "rpa",
+    "ai",
+    "agents",
+    "bpmn"
+  ],
+  "author": "Bunny276-luffy",
+  "license": "MIT"
+}
