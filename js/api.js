@@ -1,21 +1,81 @@
 // In-memory simulation stores for offline fallback operations
 window.offlinePipelines = {};
 
-window.fetchTickets = async function() {
+// Helper to get auth headers
+function getAuthHeaders() {
+  const token = window.state?.authToken;
+  return token ? { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` } : { 'Content-Type': 'application/json' };
+}
+
+// Authenticated fetch wrapper
+window.authFetch = async function(url, options = {}) {
+  if (!window.state?.authToken) {
+    throw new Error('Offline mode: no authentication token');
+  }
+  const headers = { ...getAuthHeaders(), ...(options.headers || {}) };
+  const response = await fetch(url, { ...options, headers });
+
+  // Handle 401/403
+  if (response.status === 401) {
+    window.state.authToken = null;
+    window.state.isLoggedIn = false;
+    sessionStorage.removeItem('resolveai_token');
+    sessionStorage.removeItem('resolveai_user');
+    window.showToast('Session expired. Please log in again.', 'error');
+    setTimeout(() => window.navigate('login'), 1500);
+    throw new Error('Unauthorized');
+  }
+  if (response.status === 403) {
+    window.showToast('Insufficient permissions for this action.', 'error');
+    throw new Error('Forbidden');
+  }
+  return response;
+};
+
+window.fetchTickets = async function(params = {}) {
   try {
-    const res = await fetch('/api/tickets');
+    const query = new URLSearchParams(params).toString();
+    const res = await window.authFetch(`/api/tickets${query ? '?' + query : ''}`);
     if (res.ok) return await res.json();
   } catch (e) {
-    console.warn("REST Server offline, using local memory database.");
+    console.warn("REST Server offline or auth failed, using local memory database.");
   }
-  return window.state.tickets;
+
+  // Offline fallback - filter locally
+  let filtered = window.state.tickets || [];
+  if (params.q) {
+    const query = params.q.toLowerCase();
+    filtered = filtered.filter(t =>
+      (t.id || '').toLowerCase().includes(query) ||
+      (t.employee || '').toLowerCase().includes(query) ||
+      (t.title || '').toLowerCase().includes(query) ||
+      (t.department || '').toLowerCase().includes(query)
+    );
+  }
+  if (params.status) filtered = filtered.filter(t => t.status === params.status);
+  if (params.priority) filtered = filtered.filter(t => t.priority === params.priority);
+  if (params.department) filtered = filtered.filter(t => t.department === params.department);
+
+  const p = parseInt(params.page, 10) || 1;
+  const ps = parseInt(params.pageSize, 10) || 50;
+  const total = filtered.length;
+  const maxPage = Math.max(1, Math.ceil(total / ps));
+  const currentPage = Math.min(Math.max(p, 1), maxPage);
+  const start = (currentPage - 1) * ps;
+
+  return {
+    tickets: filtered.slice(start, start + ps),
+    total,
+    page: currentPage,
+    pageSize: ps,
+    maxPage
+  };
 };
 
 window.createTicket = async function(ticketData) {
   try {
-    const res = await fetch('/api/tickets', {
+    const res = await window.authFetch('/api/tickets', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(ticketData)
     });
     if (res.ok) return await res.json();
@@ -44,9 +104,11 @@ window.createTicket = async function(ticketData) {
     approvals: []
   };
 
+  if (!Array.isArray(window.state.tickets)) window.state.tickets = [];
   window.state.tickets.unshift(newTkt);
 
   window.offlinePipelines[newTkt.id] = {
+    ticketId: newTkt.id,
     currentStep: 0,
     steps: [
       { name: 'Ticket Received', status: 'completed', time: new Date().toISOString(), val: 'OK', explanation: 'Incident ingested successfully.' },
@@ -103,7 +165,7 @@ window.createTicket = async function(ticketData) {
 
 window.fetchAIAnalysis = async function(ticketId) {
   try {
-    const res = await fetch(`/api/ai/analyze?id=${ticketId}`);
+    const res = await window.authFetch(`/api/ai/analyze?id=${encodeURIComponent(ticketId)}`);
     if (res.ok) return await res.json();
   } catch (e) {
     console.warn("REST Server offline, querying local pipeline store.");
@@ -127,9 +189,8 @@ window.fetchAIAnalysis = async function(ticketId) {
 
 window.approveTicket = async function(id, approved, comment) {
   try {
-    const res = await fetch('/api/approve', {
+    const res = await window.authFetch('/api/approve', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id, approved, comment })
     });
     if (res.ok) return await res.json();
@@ -141,7 +202,7 @@ window.approveTicket = async function(id, approved, comment) {
   const tkt = window.state.tickets.find(t => t.id === id);
   if (tkt) {
     tkt.approvals.push({
-      user: 'John Doe (IT Manager)',
+      user: window.state.currentUser?.name || 'John Doe (IT Manager)',
       action: approved ? 'Approved' : 'Rejected',
       timestamp: new Date().toISOString(),
       comment: comment || 'Approved for RPA VM launch.'
@@ -171,7 +232,7 @@ window.approveTicket = async function(id, approved, comment) {
 
 window.fetchAnalytics = async function() {
   try {
-    const res = await fetch('/api/analytics');
+    const res = await window.authFetch('/api/analytics');
     if (res.ok) return await res.json();
   } catch (e) {
     console.warn("REST Server offline, calculating metrics locally.");
@@ -191,7 +252,7 @@ window.fetchAnalytics = async function() {
 
 window.fetchLogs = async function() {
   try {
-    const res = await fetch('/api/logs');
+    const res = await window.authFetch('/api/logs');
     if (res.ok) return await res.json();
   } catch (e) {
     console.warn("REST Server offline, retrieving logs locally.");

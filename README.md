@@ -2,9 +2,9 @@
 
 # ResolveAI – Enterprise IT Incident Resolution Agent
 
-**AI-Powered Triaging · UiPath Maestro BPMN Orchestration · Human-in-the-Loop Approval**
+**AI-Powered Triaging · UiPath Maestro BPMN Orchestration · Human-in-the-Loop Approval · HMAC-SHA256 Auth · Atomic Persistence**
 
-*Built for the [UiPath AgentHack](https://agenthack.uipath.com/) – an enterprise-grade, zero-infrastructure-required demonstration.*
+*Built for the [UiPath AgentHack](https://agenthack.uipath.com/) – an enterprise-grade, production-ready demonstration.*
 
 [![License: MIT](https://img.shields.io/github/license/Bunny276-luffy/Resolve-AI?style=flat-square&color=2563EB)](LICENSE)
 [![GitHub Stars](https://img.shields.io/github/stars/Bunny276-luffy/Resolve-AI?style=flat-square&color=7C3AED)](https://github.com/Bunny276-luffy/Resolve-AI/stargazers)
@@ -33,12 +33,13 @@
 11. [UiPath Integration](#-uipath-integration)
 12. [AI Decision Engine](#-ai-decision-engine)
 13. [Demo Mode](#-demo-mode)
-14. [Role-Based Access Control](#-role-based-access-control)
+14. [Authentication & RBAC](#-authentication--rbac)
 15. [Executive Dashboard Metrics](#-executive-dashboard-metrics)
-16. [Future Improvements](#-future-improvements)
-17. [Contributors](#-contributors)
-18. [License](#-license)
-19. [Acknowledgements](#-acknowledgements)
+16. [Testing](#-testing)
+17. [Future Improvements](#-future-improvements)
+18. [Contributors](#-contributors)
+19. [License](#-license)
+20. [Acknowledgements](#-acknowledgements)
 
 ---
 
@@ -58,10 +59,18 @@ Enterprise IT service desks are overwhelmed by high volumes of repetitive ticket
 ResolveAI is an intelligent orchestration layer that sits between corporate employees and IT systems. It combines a **6-stage AI agent pipeline** with **UiPath Maestro BPMN** robot execution to classify, route, approve, and resolve incidents with minimal human intervention.
 
 **Key differentiators:**
-- Runs fully offline – no cloud credentials needed for the demo.
-- Dual-mode: REST backend (Node.js) *or* in-browser memory fallback.
-- 500-ticket dataset generated on load for realistic dashboard metrics.
-- 35-second automated Hackathon Demo Mode for live presentations.
+- **Real authentication**: HMAC-SHA256 signed JWT tokens with server-side validation
+- **Server-side RBAC**: Role-based access control enforced at the API layer (Employee cannot approve tickets)
+- **Durable persistence**: Atomic JSON file storage (`data/resolveai.json`) with write-temp-rename survives restarts
+- **Hybrid AI pipeline**: Real LLM (OpenAI GPT-3.5 / Google Gemini) when API keys configured, seamless fallback to deterministic rule-based classification
+- **Risk-based workflow routing**: High-risk or low-confidence incidents lock in `Awaiting Approval` until Manager/Administrator signs off
+- **XSS hardened**: All user-supplied content escaped before DOM rendering
+- **Full audit trail**: Immutable log of all state changes with CSV/JSON export
+- **SLA timers**: Priority-based SLA deadlines (HIGH=4h, MEDIUM=8h, LOW=24h) with breach detection
+- **Dual-mode operation**: Runs fully offline (in-browser fallback) or with REST backend
+- **500-ticket realistic dataset**: Generated on first boot for credible dashboard metrics
+- **35-second automated Hackathon Demo Mode** for live presentations
+- **Automated test suite**: `npm test` (Node.js built-in test runner) covering auth, RBAC, XSS, persistence, workflow
 
 ---
 
@@ -69,25 +78,34 @@ ResolveAI is an intelligent orchestration layer that sits between corporate empl
 
 | Feature | Implementation |
 |---|---|
-| 6-stage AI agent pipeline | `js/api.js` + `server.js` (`simulatePipeline`) |
-| UiPath Maestro BPMN canvas (animated) | `index.html` `#workflow-page`, `app.js` `runBPMNWorkflow` |
-| Human-in-the-Loop approval hub | `js/components.js` `renderHumanApproval` |
-| 500-ticket realistic dataset | `js/dataset.js` `generateTicketsDataset` |
-| Client-side pagination (10/page) | `app.js` `nextPage / prevPage` |
-| Role-Based Access Control (4 roles) | `app.js` `handleRoleChange`, `style.css` CSS filters |
-| Robot failure + retry overlay | `app.js` `simulateRobotFailure`, `#retry-animation-overlay` |
-| CSV & JSON report export | `app.js` `exportReport` |
-| Dark / Light theme toggle | `js/utils.js` `toggleTheme` |
-| Executive ROI dashboard | `index.html` `#executive-metrics-section` |
-| Incident details modal drawer | `js/components.js` `renderIncidentDetails` |
-| Toast notification system | `js/components.js` `showToast` |
-| Real-time notification dropdown | `js/components.js` `renderNotificationCenter` |
-| Chart.js analytics charts | `js/charts.js` |
-| Node.js REST backend | `server.js` (6 endpoints) |
-| Offline fallback engine | `js/api.js` (auto-detects server unavailability) |
-| UiPath Orchestrator integration layer | `integration/uipath.js` |
-| Hackathon Demo Mode (35s autoplay) | `app.js` `startHackathonDemo` |
-| Settings: theme, API keys, integrations | `index.html` `#settings-page` |
+| HMAC-SHA256 Authentication | `server.js` – `POST /api/auth/login`, `GET /api/auth/me`, stateless tokens |
+| Server-Side RBAC | `server.js` – middleware enforcing 401/403 on all endpoints |
+| Atomic JSON Persistence | `server.js` – `data/resolveai.json` with write-temp-rename, auto-seeds 500 tickets |
+| Hybrid AI Pipeline | `server.js` – OpenAI + Gemini with rule-based fallback, 6-stage pipeline |
+| Risk-Based Approval Routing | `server.js` – `riskScore > 0.4` OR `confidence < 0.85` → `Awaiting Approval` |
+| SLA Timers | `server.js` – priority-based deadlines with breach badges |
+| XSS Protection | `js/utils.js` – `escapeHtml()` applied to all user content in `js/components.js` |
+| Audit Trail & Export | `server.js` – `GET /api/audit`, `GET /api/export/audit?format=csv\|json` |
+| Ticket Search & Filter | `server.js` – `GET /api/tickets?q=&status=&priority=&page=` |
+| UiPath Maestro BPMN Canvas | `index.html` `#workflow-page`, `app.js` `runBPMNWorkflow` |
+| Human-in-the-Loop Approval Hub | `js/components.js` `renderHumanApproval` |
+| 500-Ticket Realistic Dataset | `js/dataset.js` `generateTicketsDataset` |
+| Client-Side Pagination | `app.js` `nextPage / prevPage` |
+| Role-Based UI Visibility | `app.js` `applyRoleVisibilityRules` (synced with server RBAC) |
+| Robot Failure + Retry Overlay | `app.js` `simulateRobotFailure`, `#retry-animation-overlay` |
+| CSV & JSON Report Export | `app.js` `exportReport` + `exportAudit` |
+| Dark / Light Theme Toggle | `js/utils.js` `toggleTheme` |
+| Executive ROI Dashboard | `index.html` `#executive-metrics-section` |
+| Incident Details Modal Drawer | `js/components.js` `renderIncidentDetails` |
+| Toast Notification System | `js/components.js` `showToast` |
+| Real-Time Notification Dropdown | `js/components.js` `renderNotificationCenter` |
+| Chart.js Analytics Charts | `js/charts.js` |
+| Node.js REST Backend | `server.js` (10 endpoints) |
+| Offline Fallback Engine | `js/api.js` (auto-detects server unavailability) |
+| UiPath Orchestrator Integration | `integration/uipath.js` (isolated, env-configurable) |
+| Hackathon Demo Mode (35s) | `app.js` `startHackathonDemo` |
+| Settings: Theme, API Keys, Integrations | `index.html` `#settings-page` |
+| Automated Tests | `tests/resolveai.test.js` (`node --test`) |
 
 ---
 
@@ -96,27 +114,34 @@ ResolveAI is an intelligent orchestration layer that sits between corporate empl
 ```mermaid
 graph TD
     A[👤 Employee / Submit Form] -->|POST /api/tickets| B[Node.js REST Server]
-    B -->|simulatePipeline| C{AI Decision Engine}
+    B -->|HMAC-SHA256 Auth + RBAC| C{Auth Middleware}
+    C -->|Valid Token| D[AI Decision Engine]
+    C -->|Invalid/Expired| E[401 Unauthorized]
+    C -->|Insufficient Role| F[403 Forbidden]
 
-    C -->|Step 1| D[🔍 Classification Agent\nNLP keyword extraction]
-    C -->|Step 2| E[⚡ Priority Agent\nImpact scoring]
-    C -->|Step 3| F[📚 Knowledge Base Agent\nSemantics search]
-    C -->|Step 4| G[🤖 Automation Recommendation\nRPA feasibility check]
-    C -->|Step 5| H[✋ Human Approval Gate\nhigh-risk verification]
+    D -->|Step 1| G[🔍 Classification Agent\nLLM or Rule-based]
+    D -->|Step 2| H[⚡ Priority Agent\nImpact scoring]
+    D -->|Step 3| I[📚 Knowledge Base Agent\nSemantics search]
+    D -->|Step 4| J[🤖 Automation Recommendation\nRPA feasibility check]
+    D -->|Step 5| K[🛡️ Risk Assessment\nriskScore + confidence]
+    D -->|Step 6| L[✋ Human Approval Gate\nhigh-risk verification]
 
-    H -->|Ticket status → Awaiting Approval| I[👔 Manager Approval Hub]
-    I -->|POST /api/approve| J[UiPath Integration Layer\nintegration/uipath.js]
-    J -->|StartJobs OData API| K[🤖 UiPath Robot Pool]
+    L -->|Risk > 0.4 or Conf < 0.85| M[👔 Manager Approval Hub]
+    L -->|Auto-approved| N[🤖 UiPath Integration Layer]
+    M -->|POST /api/approve| N
+    N -->|StartJobs OData API| O[🤖 UiPath Robot Pool]
 
-    K -->|Execution callback| B
-    B -->|State refresh| L[📊 Command Center Dashboard]
+    O -->|Execution callback| B
+    B -->|State refresh + Audit log| P[📊 Command Center Dashboard]
+    B -->|Atomic write-temp-rename| Q[(data/resolveai.json)]
 
-    style D fill:#2563EB,color:#fff
-    style E fill:#7C3AED,color:#fff
-    style F fill:#10B981,color:#fff
-    style G fill:#F59E0B,color:#fff
-    style H fill:#EF4444,color:#fff
-    style K fill:#1D4ED8,color:#fff
+    style G fill:#2563EB,color:#fff
+    style H fill:#7C3AED,color:#fff
+    style I fill:#10B981,color:#fff
+    style J fill:#F59E0B,color:#fff
+    style K fill:#EF4444,color:#fff
+    style O fill:#1D4ED8,color:#fff
+    style Q fill:#10B981,color:#fff
 ```
 
 ---
@@ -124,13 +149,13 @@ graph TD
 ## 🔄 Workflow
 
 ```
-👤 Employee submits ticket via form
+👤 Employee submits ticket via form (authenticated)
           │
           ▼
-📥 Ticket ingested (POST /api/tickets)
+📥 Ticket ingested (POST /api/tickets) → auditLog: ticket.created
           │
           ▼
-🔍 Classification Agent  →  category detected
+🔍 Classification Agent  →  category detected (LLM or rules)
           │
           ▼
 ⚡ Priority Agent  →  HIGH / MEDIUM / LOW assigned
@@ -139,19 +164,25 @@ graph TD
 📚 Knowledge Base Agent  →  KB article matched
           │
           ▼
-🤖 Automation Recommendation  →  UiPath robot selected
+🤖 Automation Recommendation  →  UiPath process selected
           │
           ▼
-✋ Human Approval Gate  →  manager reviews & approves
+🛡️ Risk Assessment  →  riskScore + confidence calculated
+          │
+          ├── Risk > 0.4 OR Confidence < 0.85 ──▶ ✋ Human Approval Gate → Awaiting Approval
+          │                                              │
+          │                                              ▼
+          │                                     👔 Manager reviews & approves
+          │                                              │
+          │                                              ▼
+          ▼                                              ▼
+🤖 UiPath Robot Execution  ←─────────────────────────▶ (POST /api/approve)
           │
           ▼
-🤖 UiPath Robot Execution  →  BPMN workflow animated
+✅ Incident Resolved  →  auditLog: ticket.approved + ticket.resolved
           │
           ▼
-✅ Incident Resolved  →  audit log written
-          │
-          ▼
-📊 Dashboard metrics refreshed
+📊 Dashboard metrics refreshed + SLA compliance tracked
 ```
 
 ---
@@ -163,6 +194,7 @@ graph TD
 | Page | File |
 |---|---|
 | Landing Page | `screenshots/landing_page.png` |
+| Login Page | `screenshots/login_page.png` |
 | Dashboard | `screenshots/dashboard.png` |
 | Create Ticket | `screenshots/create_ticket.png` |
 | AI Decision Engine | `screenshots/ai_pipeline.png` |
@@ -179,14 +211,18 @@ graph TD
 | Layer | Technology | File(s) |
 |---|---|---|
 | **Frontend** | Vanilla HTML5, CSS3 (Glassmorphism), ES6 JS | `index.html`, `style.css` |
-| **Backend** | Node.js native `http` module (zero dependencies) | `server.js` |
+| **Backend** | Node.js native `http` module + `crypto` (zero external deps except `dotenv`) | `server.js` |
+| **Auth** | HMAC-SHA256 stateless tokens (base64url payload + signature) | `server.js` |
 | **State** | Global `window.state` object | `js/state.js` |
-| **AI Pipeline** | Simulated NLP agents with real API-compatible structure | `js/api.js`, `server.js` |
+| **AI Pipeline** | Hybrid: OpenAI GPT-3.5 / Google Gemini + deterministic fallback | `server.js` |
+| **Persistence** | Atomic JSON file (`data/resolveai.json`) with write-temp-rename | `server.js` |
 | **Automation** | UiPath Orchestrator REST (OData) | `integration/uipath.js` |
 | **Charts** | Chart.js 4.x (CDN) | `js/charts.js` |
 | **Icons** | Lucide Icons (CDN) | `index.html` |
 | **Fonts** | Google Fonts – Inter | `style.css` |
 | **Dataset** | In-memory generator (500 tickets) | `js/dataset.js` |
+| **Testing** | Node.js built-in test runner (`node --test`) | `tests/resolveai.test.js` |
+| **Config** | `dotenv` for `.env` parsing | `package.json` |
 
 ---
 
@@ -197,23 +233,29 @@ Resolve-AI/
 ├── index.html              # Single-page application – all 10 views
 ├── style.css               # Design system: variables, glassmorphism, BPMN, RBAC
 ├── app.js                  # Router, controller, demo player, exports
-├── server.js               # Node.js REST API (6 endpoints) + static file server
-├── package.json            # Project metadata & start script
+├── server.js               # Node.js REST API (10 endpoints) + static file server + auth + persistence + AI
+├── package.json            # Project metadata, start & test scripts, dotenv dependency
 ├── LICENSE                 # MIT License
-├── .gitignore              # Node.js + OS artefacts ignored
-├── .env.example            # Environment variable template
+├── .gitignore              # Node.js + OS artefacts + data/ + .env ignored
+├── .env.example            # Environment variable template (with AUTH_SECRET, LLM keys)
 ├── README.md               # This file
 │
 ├── integration/
-│   └── uipath.js           # UiPath Automation Cloud REST layer (isolated)
+│   └── uipath.js           # UiPath Automation Cloud REST layer (isolated, env-driven)
 │
 ├── js/
-│   ├── state.js            # Shared reactive application state
+│   ├── state.js            # Shared reactive application state (authToken, userRole, etc.)
 │   ├── dataset.js          # 500-ticket realistic incident generator
-│   ├── api.js              # REST wrappers + offline in-memory fallback
-│   ├── components.js       # Modal drawer, approval panel, toast, notifications
+│   ├── api.js              # REST wrappers + offline in-memory fallback (authFetch)
+│   ├── components.js       # Modal drawer, approval panel, toast, notifications (XSS-safe)
 │   ├── charts.js           # Chart.js dashboard & analytics initialisation
-│   └── utils.js            # Dark/light theme toggle, time formatter
+│   └── utils.js            # Dark/light theme toggle, time formatter, escapeHtml()
+│
+├── tests/
+│   └── resolveai.test.js   # Comprehensive test suite (auth, RBAC, XSS, persistence, workflow)
+│
+├── data/                   # Gitignored – created at runtime
+│   └── resolveai.json      # Atomic persistence file (tickets, logs, users, auditLog, pipelines)
 │
 └── screenshots/
     └── README.md           # Screenshot placement guide
@@ -238,25 +280,46 @@ open index.html         # macOS
 
 The app auto-detects that the REST server is unavailable and switches to its in-memory fallback engine seamlessly.
 
-### Option B – Full stack with REST backend
+### Option B – Full stack with REST backend (recommended for production features)
 
 ```bash
 git clone https://github.com/Bunny276-luffy/Resolve-AI.git
 cd Resolve-AI
+npm install
+cp .env.example .env
+# Edit .env with your UiPath tenant credentials and optional OpenAI/Gemini keys
+# Generate AUTH_SECRET: openssl rand -base64 32
 node server.js
 # Navigate to http://localhost:3000
 ```
 
-> No `npm install` is required. `server.js` uses only Node.js built-in modules (`http`, `fs`, `path`, `url`).
+> **Note**: `server.js` uses only Node.js built-in modules (`http`, `fs`, `path`, `url`, `crypto`) plus `dotenv`. No heavy dependencies.
 
-### Environment variables (optional)
+### Environment variables (`.env`)
 
 ```bash
-cp .env.example .env
-# Edit .env with your UiPath tenant credentials and optional OpenAI key
+# Server
+PORT=3000
+
+# Authentication (REQUIRED for production)
+# Generate with: openssl rand -base64 32
+AUTH_SECRET=your-secure-random-secret-here-min-32-chars
+SESSION_TTL_HOURS=8
+
+# UiPath Automation Cloud (optional – for live robot execution)
+UIPATH_CLIENT_ID=your-client-id-here
+UIPATH_USER_KEY=your-refresh-token-here
+UIPATH_ACCOUNT_NAME=your-tenant-name
+UIPATH_SERVICE_NAME=MaestroOrchestratorFolder
+
+# OpenAI (optional – for live LLM classification)
+OPENAI_API_KEY=sk-your-openai-key-here
+
+# Google Gemini (optional – for live LLM classification)
+GEMINI_API_KEY=your-gemini-api-key-here
 ```
 
-Environment variables are read from `.env` when connecting `integration/uipath.js` to a real UiPath Automation Cloud tenant. They are **not** required for the hackathon demo.
+Environment variables are read from `.env` by `server.js` (via `dotenv`). They are **not required** for the hackathon demo – the app works fully offline with rule-based AI.
 
 ---
 
@@ -266,42 +329,96 @@ Base URL (local): `http://localhost:3000`
 
 All API routes are defined in `server.js`. All responses are `application/json`.
 
----
+### Authentication
 
-### `GET /api/tickets`
+#### `POST /api/auth/login`
+Authenticate user and receive HMAC-SHA256 token.
 
-Returns the full in-memory ticket queue.
-
-**Response `200`**
+**Request:**
 ```json
-[
-  {
-    "id": "TKT-7821",
-    "employee": "Alice Vance",
-    "department": "IT Operations",
-    "title": "Oracle Database Connection Timeout",
-    "desc": "Queries taking >30s causing application crash.",
-    "priority": "HIGH",
-    "status": "Resolved",
-    "date": "2026-06-30",
-    "confidence": 0.98,
-    "classification": "Database Error",
-    "solution": "Increase connection pool limits...",
-    "rootCause": "DB Session Leaks",
-    "riskScore": 0.25,
-    "businessImpact": "High - affects main transaction pipeline.",
-    "approvals": [{ "user": "Admin System", "action": "Approved", "timestamp": "..." }]
-  }
-]
+{
+  "username": "admin@enterprise.com",
+  "password": "password123"
+}
 ```
 
+**Response `200`:**
+```json
+{
+  "success": true,
+  "token": "eyJ1c2VySWQiOiJVLTEwMDEiLCJyb2xlIjoiQWRtaW5pc3RyYXRvciIsImlhdCI6MTcxN...signature",
+  "user": { "id": "U-1001", "username": "admin@enterprise.com", "role": "Administrator", "name": "John Doe" },
+  "expiresIn": 28800000
+}
+```
+
+#### `GET /api/auth/me`
+Get current user info (requires valid token).
+
+**Headers:** `Authorization: Bearer <token>`
+
+**Response `200`:**
+```json
+{
+  "user": { "id": "U-1001", "username": "admin@enterprise.com", "role": "Administrator", "name": "John Doe" },
+  "authenticated": true
+}
+```
+
+#### `POST /api/auth/logout`
+Log out (client-side token invalidation).
+
+**Response `200`:** `{ "success": true, "message": "Logged out" }`
+
 ---
 
-### `POST /api/tickets`
+### Tickets
 
-Creates a new ticket and starts the AI pipeline simulation.
+#### `GET /api/tickets`
+Returns paginated, filterable ticket queue.
 
-**Request body**
+**Query params:** `q` (search), `status`, `priority`, `department`, `page`, `pageSize`
+
+**Headers:** `Authorization: Bearer <token>` (all authenticated roles)
+
+**Response `200`:**
+```json
+{
+  "tickets": [
+    {
+      "id": "TKT-7821",
+      "employee": "Alice Vance",
+      "department": "IT Operations",
+      "title": "Oracle Database Connection Timeout",
+      "desc": "Queries taking >30s causing application crash.",
+      "priority": "HIGH",
+      "status": "Resolved",
+      "date": "2026-06-30",
+      "confidence": 0.98,
+      "classification": "Database Error",
+      "solution": "Increase connection pool limits...",
+      "rootCause": "DB Session Leaks",
+      "riskScore": 0.25,
+      "businessImpact": "High - affects main transaction pipeline.",
+      "approvals": [{ "user": "Admin System", "action": "Approved", "timestamp": "...", "comment": "..." }],
+      "slaDeadline": "2026-06-30T06:30:00.000Z",
+      "slaBreached": false,
+      "slaRemainingMs": 3600000
+    }
+  ],
+  "total": 504,
+  "page": 1,
+  "pageSize": 50,
+  "maxPage": 11
+}
+```
+
+#### `POST /api/tickets`
+Creates a new ticket and starts the AI pipeline.
+
+**Headers:** `Authorization: Bearer <token>` (all authenticated roles)
+
+**Request body:**
 ```json
 {
   "employee": "Jane Smith",
@@ -311,43 +428,43 @@ Creates a new ticket and starts the AI pipeline simulation.
 }
 ```
 
-**Response `201`**
-```json
-{
-  "id": "TKT-3847",
-  "priority": "PENDING",
-  "status": "Processing",
-  ...
-}
-```
+**Response `201`:** Returns created ticket with `status: "Processing"`. AI pipeline runs asynchronously.
 
 ---
 
-### `GET /api/ai/analyze?id=TKT-3847`
+### AI Analysis
 
-Returns the live pipeline state for a ticket. If the ticket has an active pipeline, returns live step states; otherwise returns a completed mock pipeline.
+#### `GET /api/ai/analyze?id=TKT-3847`
+Returns live pipeline state for a ticket.
 
-**Response `200`**
+**Headers:** `Authorization: Bearer <token>` (all authenticated roles)
+
+**Response `200`:**
 ```json
 {
+  "ticketId": "TKT-3847",
+  "currentStep": 6,
   "steps": [
-    { "name": "Ticket Received",       "status": "completed", "val": "OK",              "time": "...", "explanation": "..." },
-    { "name": "Classification Agent",  "status": "completed", "val": "RPA Setup Required","time": "...", "explanation": "..." },
-    { "name": "Priority Agent",        "status": "completed", "val": "HIGH",            "time": "...", "explanation": "..." },
-    { "name": "Knowledge Base Agent",  "status": "completed", "val": "KB-8821 Match",   "time": "...", "explanation": "..." },
-    { "name": "Automation Recommendation","status":"completed","val": "UiPath-VM-Orch",  "time": "...", "explanation": "..." },
-    { "name": "Human Approval Decision","status":"completed", "val": "Awaiting Approval","time": "...", "explanation": "..." }
+    { "name": "Ticket Received", "status": "completed", "time": "...", "val": "OK", "explanation": "Incident ingested successfully." },
+    { "name": "Classification Agent", "status": "completed", "time": "...", "val": "Database Error", "explanation": "Classified via LLM classifier." },
+    { "name": "Priority Agent", "status": "completed", "time": "...", "val": "HIGH", "explanation": "Priority inferred High." },
+    { "name": "Knowledge Base Agent", "status": "completed", "time": "...", "val": "KB-8821 Match", "explanation": "Matched historical resolutions." },
+    { "name": "Automation Recommendation", "status": "completed", "time": "...", "val": "UiPath-VM-Orch", "explanation": "Feasible for VM Automation." },
+    { "name": "Risk & Approval Decision", "status": "completed", "time": "...", "val": "Awaiting Approval", "explanation": "Risk score 0.45 exceeds threshold (0.4). Manager approval required." }
   ]
 }
 ```
 
 ---
 
-### `POST /api/approve`
+### Approval (Manager + Administrator only)
 
-Approves or rejects a pending ticket. On approval, simulates UiPath execution and resolves the ticket after 5 seconds.
+#### `POST /api/approve`
+Approves or rejects a pending ticket.
 
-**Request body**
+**Headers:** `Authorization: Bearer <token>` (Manager, Administrator only)
+
+**Request body:**
 ```json
 {
   "id": "TKT-7823",
@@ -356,76 +473,51 @@ Approves or rejects a pending ticket. On approval, simulates UiPath execution an
 }
 ```
 
-**Response `200`**
+**Response `200`:**
 ```json
 { "success": true, "ticket": { "id": "TKT-7823", "status": "Processing", ... } }
 ```
 
-**Response `404`**
-```json
-{ "error": "Ticket not found" }
-```
+**Response `403`:** `{ "error": "Forbidden: insufficient permissions" }` (Employee, IT Engineer)
+
+**Response `404`:** `{ "error": "Ticket not found" }`
 
 ---
 
-### `GET /api/analytics`
+### Analytics & Logs
 
-Returns high-level KPI metrics computed from the in-memory ticket store.
+#### `GET /api/analytics` (Manager + Administrator)
+Returns high-level KPI metrics.
 
-**Response `200`**
-```json
-{
-  "avgResolutionTime": "4.8m",
-  "automationSuccessRate": "94.2%",
-  "pendingApprovals": 1,
-  "robotUtilization": "88.5%",
-  "aiAccuracy": "96.4%",
-  "openIncidents": 2,
-  "resolvedToday": 142,
-  "slaCompliance": "98.8%"
-}
-```
+#### `GET /api/logs` (IT Engineer, Manager, Administrator)
+Returns robot execution audit log.
 
 ---
 
-### `GET /api/logs`
+### Audit Trail (Manager + Administrator)
 
-Returns the robot execution audit log.
+#### `GET /api/audit`
+Returns full audit log.
 
-**Response `200`**
-```json
-[
-  {
-    "id": "EXE-4901",
-    "robot": "RPA-VM-004",
-    "duration": "14.2s",
-    "status": "Completed",
-    "started": "10:14:02",
-    "completed": "10:14:16",
-    "retryCount": 0,
-    "tktId": "TKT-7821"
-  }
-]
-```
+#### `GET /api/export/audit?format=json|csv`
+Exports audit log as JSON or CSV download.
 
 ---
 
 ## 🤖 UiPath Integration
 
-The entire UiPath API surface is **isolated** in [`integration/uipath.js`](integration/uipath.js). No other file calls UiPath directly. To switch from demo mode to a live UiPath Automation Cloud tenant, only this one file needs updating.
+The entire UiPath API surface is **isolated** in [`integration/uipath.js`](integration/uipath.js). No other file calls UiPath directly. To switch from demo mode to a live UiPath Automation Cloud tenant, only this one file needs updating (via `.env` variables).
 
-### Configuration
-
-Edit the top of `integration/uipath.js`:
+### Configuration (via `.env`)
 
 ```js
 const uipathConfig = {
-  clientId:    'your-cloud-app-client-id',    // Obtain from UiPath Cloud Portal → Admin → API Access
-  userKey:     'your-refresh-token',          // Personal Access Token (PAT)
-  accountName: 'your-tenant-name',
-  serviceName: 'MaestroOrchestratorFolder',
-  authUrl:     'https://account.uipath.com/oauth/token',
-  apiUrl:      'https://cloud.uipath.com/{accountName}/{serviceName}/odata'
+  clientId: process.env.UIPATH_CLIENT_ID,
+  userKey: process.env.UIPATH_USER_KEY,
+  accountName: process.env.UIPATH_ACCOUNT_NAME,
+  serviceName: process.env.UIPATH_SERVICE_NAME,
+  authUrl: process.env.UIPATH_AUTH_URL || 'https://account.uipath.com/oauth/token',
+  apiUrl: process.env.UIPATH_API_URL || `https://cloud.uipath.com/${accountName}/${serviceName}/odata`
 };
 ```
 
@@ -442,7 +534,6 @@ const uipathConfig = {
 ### Mock vs Real
 
 Every function follows the same pattern:
-
 ```js
 try {
   const res = await fetch(uipathConfig.apiUrl + '/...', { ... });
@@ -459,16 +550,27 @@ The mock fallback generates a structurally identical response so the UI is never
 
 ## 🧠 AI Decision Engine
 
-The pipeline is simulated in `server.js` (`simulatePipeline`) and mirrored locally in `js/api.js` (`createTicket` offline fallback). Steps advance every ~1.2 seconds and are polled by the frontend via `GET /api/ai/analyze`.
+The pipeline is implemented in `server.js` (`runAIPipeline`) and uses a **hybrid approach**:
 
 | Step | Agent | What it produces |
 |---|---|---|
 | 1 | **Ticket Received** | Confirms ingestion – always `completed` instantly |
-| 2 | **Classification Agent** | Detects incident category (e.g. `RPA Setup Required`) |
-| 3 | **Priority Agent** | Assigns `HIGH / MEDIUM / LOW` based on system keywords |
+| 2 | **Classification Agent** | Detects incident category via LLM (OpenAI/Gemini) or rule-based fallback |
+| 3 | **Priority Agent** | Assigns `HIGH / MEDIUM / LOW` based on classification |
 | 4 | **Knowledge Base Agent** | Matches a KB article (e.g. `KB-8821 Match`) |
 | 5 | **Automation Recommendation** | Selects the UiPath process (e.g. `UiPath-VM-Orch`) |
-| 6 | **Human Approval Decision** | Sets ticket to `Awaiting Approval` and notifies manager |
+| 6 | **Risk & Approval Decision** | Calculates `riskScore` + `confidence`; if `riskScore > 0.4` OR `confidence < 0.85` → `Awaiting Approval` |
+
+**LLM Integration** (when API keys present):
+- Tries OpenAI GPT-3.5-turbo first (10s timeout)
+- Falls back to Google Gemini 1.5 Flash
+- Falls back to deterministic rule-based classification
+- Structured JSON output enforced via prompt engineering
+
+**Rule-based Fallback** (always works offline):
+- Keyword matching on title + description
+- Department-specific solution templates
+- Confidence scoring based on keyword match strength
 
 Each step exposes `{ name, status, time, val, explanation }` – the same schema whether the server or the offline fallback is active.
 
@@ -488,18 +590,44 @@ Click the glowing **"Hackathon Demo Mode"** button in the top navigation bar. Th
 | ~25 | All nodes complete; toast confirms resolution |
 | ~27 | Dashboard refreshes; resolved ticket appears in queue |
 
+**Quick Demo Accounts** (on Login page):
+- **Administrator** – `admin@enterprise.com` / `password123`
+- **Manager** – `manager@enterprise.com` / `password123`
+- **IT Engineer** – `engineer@enterprise.com` / `password123`
+- **Employee** – `employee@enterprise.com` / `password123`
+
 ---
 
-## 🔐 Role-Based Access Control
+## 🔐 Authentication & RBAC
 
-Role is switched via the **"ACTIVE ROLE"** selector in the top navbar. CSS class `role-{role}` is applied to `#app-layout`, which activates visibility rules in `style.css`.
+### HMAC-SHA256 Token Format
+```
+base64url(payload).base64url(signature)
+```
+- **Payload**: `{ userId, username, role, iat, exp }` (JSON, base64url encoded)
+- **Signature**: HMAC-SHA256(payload, AUTH_SECRET) (base64url encoded)
+- **Verification**: Constant-time comparison, expiry check
 
-| Role | Access Granted | Hidden From |
-|---|---|---|
-| **Employee** | Create Ticket, personal queue | Analytics, Logs, Settings, Approval, Executive KPIs |
-| **IT Engineer** | All queues, AI pipeline, Maestro, Audit logs | Settings, Executive KPIs |
-| **Manager** | All above + Approval Hub, Analytics | Settings |
-| **Administrator** | Full access – all pages and all metrics | Nothing |
+### Role Permissions Matrix
+
+| Endpoint | Administrator | Manager | IT Engineer | Employee |
+|---|---|---|---|---|
+| `POST /api/auth/login` | ✅ | ✅ | ✅ | ✅ |
+| `GET /api/auth/me` | ✅ | ✅ | ✅ | ✅ |
+| `GET /api/tickets` | ✅ | ✅ | ✅ | ✅ |
+| `POST /api/tickets` | ✅ | ✅ | ✅ | ✅ |
+| `GET /api/ai/analyze` | ✅ | ✅ | ✅ | ✅ |
+| `POST /api/approve` | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| `GET /api/analytics` | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| `GET /api/logs` | ✅ | ✅ | ✅ | ❌ 403 |
+| `GET /api/audit` | ✅ | ✅ | ❌ 403 | ❌ 403 |
+| `GET /api/export/audit` | ✅ | ✅ | ❌ 403 | ❌ 403 |
+
+### UI Visibility (synced with server RBAC)
+- **Employee**: Create Ticket, personal queue only
+- **IT Engineer**: All queues, AI pipeline, Maestro, Audit logs
+- **Manager**: All above + Approval Hub, Analytics, Audit export
+- **Administrator**: Full access – all pages, all metrics, Settings
 
 ---
 
@@ -520,16 +648,44 @@ Located in the Command Center dashboard (visible to Manager and Administrator ro
 
 ---
 
+## 🧪 Testing
+
+Run the full automated test suite:
+
+```bash
+npm test
+# or directly:
+node --test tests/**/*.test.js
+```
+
+### Test Coverage
+
+| Category | Tests |
+|---|---|
+| **Authentication** | Login success/failure, token generation/verification, expiry, logout, `/api/auth/me` |
+| **RBAC** | Employee 403 on `/api/approve`, Manager/Admin 200, role-based access to analytics/logs/audit |
+| **Persistence** | Ticket survives server restart (JSON file), approvals in audit log |
+| **AI Pipeline** | Pipeline runs on creation, HIGH priority for DB errors, Awaiting Approval for high-risk, SLA deadlines |
+| **XSS Protection** | HTML escaping in ticket fields |
+| **Search & Filter** | Status, priority, query, pagination |
+| **Audit Export** | JSON/CSV export, Employee 403 |
+
+All tests use **Node.js built-in test runner** (`node:test`) – zero external test dependencies.
+
+---
+
 ## 🚀 Future Improvements
 
-- **Live NLP model**: Replace keyword classification with a fine-tuned GPT-4o / Gemini call in `server.js`.
-- **Azure AD integration**: Bind the login page SSO button to a real MSAL.js flow.
-- **Real UiPath credentials**: Populate `.env` with tenant credentials; `integration/uipath.js` handles the rest.
-- **ServiceNow sync**: Push resolved tickets back to a ServiceNow CMDB via REST.
-- **Database persistence**: Replace in-memory arrays in `server.js` with SQLite or PostgreSQL.
-- **WebSocket live updates**: Replace polling (`setInterval`) with `ws://` push for real-time pipeline progress.
-- **PDF export**: Add a `jsPDF` export for the Executive Dashboard metrics.
-- **Email escalation**: Hook manager alerts to SendGrid/Nodemailer on robot failure.
+- **Live NLP model**: Fine-tuned GPT-4o / Gemini call in `server.js` with few-shot examples
+- **Azure AD integration**: Bind the login page SSO button to a real MSAL.js flow
+- **Real UiPath credentials**: Populate `.env` with tenant credentials; `integration/uipath.js` handles the rest
+- **ServiceNow sync**: Push resolved tickets back to a ServiceNow CMDB via REST
+- **Database persistence**: Replace JSON file with SQLite/PostgreSQL for concurrent writes
+- **WebSocket live updates**: Replace polling (`setInterval`) with `ws://` push for real-time pipeline progress
+- **PDF export**: Add `jsPDF` export for the Executive Dashboard metrics
+- **Email escalation**: Hook manager alerts to SendGrid/Nodemailer on robot failure
+- **Multi-tenancy**: Organization-scoped data isolation
+- **Rate limiting**: API rate limiting per user/IP
 
 ---
 
@@ -558,4 +714,5 @@ This project is licensed under the **MIT License** – see the [LICENSE](LICENSE
 | [Chart.js](https://www.chartjs.org/) | Trend, doughnut, and bar analytics charts |
 | [Lucide Icons](https://lucide.dev/) | Icon set throughout the UI |
 | [Google Fonts – Inter](https://fonts.google.com/specimen/Inter) | Typography |
-| Node.js | Zero-dependency REST backend |
+| [Node.js](https://nodejs.org/) | Zero-dependency REST backend + crypto |
+| [dotenv](https://github.com/motdotla/dotenv) | Environment variable parsing |

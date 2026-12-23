@@ -20,42 +20,42 @@
       </div>
       <ul class="sidebar-menu">
         <li class="menu-item" id="menu-dashboard">
-          <a href="#dashboard" onclick="navigate('dashboard')">
+          <a href="#dashboard" onclick="event.preventDefault(); navigate('dashboard')">
             <i data-lucide="layout-dashboard"></i> Command Center
           </a>
         </li>
         <li class="menu-item" id="menu-create-ticket">
-          <a href="#create-ticket" onclick="navigate('create-ticket')">
+          <a href="#create-ticket" onclick="event.preventDefault(); navigate('create-ticket')">
             <i data-lucide="plus-circle"></i> Create Ticket
           </a>
         </li>
         <li class="menu-item" id="menu-ai-analysis">
-          <a href="#ai-analysis" onclick="navigate('ai-analysis')">
+          <a href="#ai-analysis" onclick="event.preventDefault(); navigate('ai-analysis')">
             <i data-lucide="brain-circuit"></i> AI Agent Pipeline
           </a>
         </li>
         <li class="menu-item" id="menu-workflow">
-          <a href="#workflow" onclick="navigate('workflow')">
+          <a href="#workflow" onclick="event.preventDefault(); navigate('workflow')">
             <i data-lucide="git-branch"></i> UiPath Maestro
           </a>
         </li>
         <li class="menu-item" id="menu-approval">
-          <a href="#approval" onclick="navigate('approval')">
+          <a href="#approval" onclick="event.preventDefault(); navigate('approval')">
             <i data-lucide="user-check"></i> Human Approval
           </a>
         </li>
         <li class="menu-item" id="menu-analytics">
-          <a href="#analytics" onclick="navigate('analytics')">
+          <a href="#analytics" onclick="event.preventDefault(); navigate('analytics')">
             <i data-lucide="bar-chart-3"></i> Analytics
           </a>
         </li>
         <li class="menu-item" id="menu-logs">
-          <a href="#logs" onclick="navigate('logs')">
+          <a href="#logs" onclick="event.preventDefault(); navigate('logs')">
             <i data-lucide="terminal"></i> Execution Audit
           </a>
         </li>
         <li class="menu-item" id="menu-settings">
-          <a href="#settings" onclick="navigate('settings')">
+          <a href="#settings" onclick="event.preventDefault(); navigate('settings')">
             <i data-lucide="settings"></i> Settings
           </a>
         </li>
@@ -85,17 +85,6 @@
         </div>
         <div class="nav-right">
           
-          <!-- Role Based Access Selector -->
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted);">ACTIVE ROLE:</span>
-            <select id="role-selector" class="form-input" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; border-color: var(--primary);">
-              <option value="Administrator">Administrator (Executive)</option>
-              <option value="Manager">Manager</option>
-              <option value="IT Engineer">IT Engineer</option>
-              <option value="Employee">Employee</option>
-            </select>
-          </div>
-
           <button class="nav-icon-btn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
             <i data-lucide="sun" id="theme-icon"></i>
           </button>
@@ -238,7 +227,7 @@
             <p style="color: var(--text-muted); font-size: 0.9rem;">Enterprise Incident Resolution Center</p>
           </div>
 
-          <form onsubmit="event.preventDefault(); login();">
+          <form>
             <div class="form-group">
               <label for="login-email">Email Address</label>
               <input type="email" id="login-email" class="form-input" placeholder="name@company.com" required value="admin@enterprise.com">
@@ -252,7 +241,7 @@
               <label class="remember-me">
                 <input type="checkbox" id="remember" checked> Remember Me
               </label>
-              <a href="#" class="forgot-pass" onclick="alert('Password reset link sent to admin@enterprise.com')">Forgot Password?</a>
+              <a href="#" class="forgot-pass" onclick="event.preventDefault(); alert('Password reset link sent to admin@enterprise.com')">Forgot Password?</a>
             </div>
 
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 16px;">Sign In</button>
@@ -260,7 +249,7 @@
 
           <div class="divider">or continue with</div>
 
-          <button class="sso-btn" onclick="login()">
+          <button type="button" class="sso-btn" onclick="login()">
             <svg style="width: 18px; height: 18px;" viewBox="0 0 23 23">
               <path fill="#f35325" d="M0 0h11v11H0z"/>
               <path fill="#81bc06" d="M12 0h11v11H12z"/>
@@ -269,6 +258,24 @@
             </svg>
             Microsoft SSO / Azure Active Directory
           </button>
+
+          <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-color);">
+            <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-bottom: 12px;">Quick Demo Accounts (Hackathon Mode)</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button class="btn btn-secondary" data-demo-login="Administrator" style="padding: 10px; font-size: 0.8rem;">
+                <i data-lucide="shield-check" style="width: 14px; height: 14px;"></i> Administrator
+              </button>
+              <button class="btn btn-secondary" data-demo-login="Manager" style="padding: 10px; font-size: 0.8rem;">
+                <i data-lucide="user-check" style="width: 14px; height: 14px;"></i> Manager
+              </button>
+              <button class="btn btn-secondary" data-demo-login="IT Engineer" style="padding: 10px; font-size: 0.8rem;">
+                <i data-lucide="cpu" style="width: 14px; height: 14px;"></i> IT Engineer
+              </button>
+              <button class="btn btn-secondary" data-demo-login="Employee" style="padding: 10px; font-size: 0.8rem;">
+                <i data-lucide="user" style="width: 14px; height: 14px;"></i> Employee
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -280,10 +287,12 @@
             <p style="color: var(--text-muted);" id="dashboard-header-desc">Real-time monitoring of ResolveAI agents and UiPath Orchestrator processes.</p>
           </div>
           
-          <div style="display: flex; gap: 12px;">
+          <div style="display: flex; gap: 12px; flex-wrap: wrap;">
             <!-- Export dropdown -->
             <button class="btn btn-secondary" onclick="exportReport('CSV')" title="Export active queue to CSV">Export CSV</button>
             <button class="btn btn-secondary" onclick="exportReport('JSON')" title="Export active queue to JSON">Export JSON</button>
+            <button class="btn btn-secondary" onclick="exportAudit('JSON')" title="Export audit log to JSON" id="export-audit-json-btn">Audit JSON</button>
+            <button class="btn btn-secondary" onclick="exportAudit('CSV')" title="Export audit log to CSV" id="export-audit-csv-btn">Audit CSV</button>
             <button class="btn btn-primary" onclick="navigate('create-ticket')">
               <i data-lucide="plus"></i> New Ticket
             </button>
@@ -446,14 +455,21 @@
         <!-- Recent Activities -->
         <div class="recent-activity-layout">
           <div class="activity-card glass">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; flex-wrap: wrap; gap: 12px;">
               <h3 style="margin:0;">Active Queue & Incidents</h3>
               
-              <!-- Pagination controls -->
-              <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
-                <button class="btn btn-secondary" onclick="prevPage()" style="padding:6px 12px;"><i data-lucide="chevron-left" style="width:14px;"></i></button>
-                <span id="page-indicator">Page 1 of 50</span>
-                <button class="btn btn-secondary" onclick="nextPage()" style="padding:6px 12px;"><i data-lucide="chevron-right" style="width:14px;"></i></button>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="search-container" style="width: 280px;">
+                  <i data-lucide="search" style="color: var(--text-muted); width: 18px;"></i>
+                  <input type="text" id="ticket-search" placeholder="Search tickets..." style="background: transparent; border: none; width: 100%; color: var(--text-main);">
+                </div>
+                
+                <!-- Pagination controls -->
+                <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
+                  <button class="btn btn-secondary" onclick="prevPage()" style="padding:6px 12px;"><i data-lucide="chevron-left" style="width:14px;"></i></button>
+                  <span id="page-indicator">Page 1 of 50</span>
+                  <button class="btn btn-secondary" onclick="nextPage()" style="padding:6px 12px;"><i data-lucide="chevron-right" style="width:14px;"></i></button>
+                </div>
               </div>
             </div>
 

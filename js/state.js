@@ -2,6 +2,9 @@
 window.state = {
   theme: 'light',
   isLoggedIn: false,
+  authToken: null,
+  currentUser: null,
+  userRole: null,
   tickets: [
     { id: 'TKT-7821', employee: 'Alice Vance', department: 'IT Operations', title: 'Oracle Database Connection Timeout', desc: 'Queries taking >30s causing application crash.', priority: 'HIGH', status: 'Resolved', date: '2026-06-30', confidence: 0.98, classification: 'Database Error', explanation: 'Identified connection pool exhaustion in production DB config.', solution: 'Increase connection pool limits and reset session limits.', rootCause: 'DB Session Leaks', riskScore: 0.25, businessImpact: 'High - affects main transaction pipeline.', logs: [], approvals: [{ user: 'Admin System', action: 'Approved', timestamp: '2026-06-30T02:14:02Z' }] },
     { id: 'TKT-7822', employee: 'Bob Vance', department: 'Human Resources', title: 'Onboarding access provisioning failed', desc: 'Maestro robot threw SSO registration timeout.', priority: 'MEDIUM', status: 'Open', date: '2026-06-30', confidence: 0.91, classification: 'SSO Identity Provisioning', explanation: 'SSO registration timed out due to service principal replication lag.', solution: 'Trigger Active Directory replication manual sync.', rootCause: 'AD Replication Delay', riskScore: 0.15, businessImpact: 'Low - new hire cannot log in until resolved.', logs: [], approvals: [] },

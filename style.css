@@ -517,7 +517,7 @@ button, input, select, textarea {
 }
 
 /* Page 2: Login Page */
-#login-page {
+#login-page.active {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1251,6 +1251,7 @@ button, input, select, textarea {
 
 .toast-success { background: var(--success); }
 .toast-error { background: var(--danger); }
+.toast-warning { background: var(--warning); }
 .toast-info { background: var(--primary); }
 
 @keyframes slideInRight {
@@ -1290,25 +1291,5 @@ button, input, select, textarea {
 @keyframes spin-cw {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-/* Role Based Access Controls Layout Filters */
-#app-layout.role-Employee #menu-analytics,
-#app-layout.role-Employee #menu-logs,
-#app-layout.role-Employee #menu-settings,
-#app-layout.role-Employee #menu-approval,
-#app-layout.role-Employee #executive-metrics-section,
-#app-layout.role-Employee #operations-metrics-section,
-#app-layout.role-Employee #dashboard-charts-layout {
-  display: none !important;
-}
-
-#app-layout.role-IT-Engineer #executive-metrics-section,
-#app-layout.role-IT-Engineer #menu-settings {
-  display: none !important;
-}
-
-#app-layout.role-Manager #menu-settings {
-  display: none !important;
 }
 
